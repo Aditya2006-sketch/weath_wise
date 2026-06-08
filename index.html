@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WealthWise — Personal Finance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F8FAFC;--card:#fff;--surface:#F1F5F9;--text:#0F172A;--muted:#64748B;--border:#E2E8F0;
+  --primary:#6366F1;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--purple:#8B5CF6;--blue:#3B82F6;--teal:#14B8A6;
+}
+body.dark{
+  --bg:#0F172A;--card:#1E293B;--surface:#334155;--text:#F1F5F9;--muted:#94A3B8;--border:#334155;
+}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;transition:background .3s,color .3s}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+input,select,button,textarea{font-family:'Poppins',sans-serif}
+input::placeholder{color:var(--muted);opacity:1}
+
+/* ── SIDEBAR ── */
+#sidebar{width:220px;flex-shrink:0;background:#1E293B;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;transition:width .28s cubic-bezier(.4,0,.2,1);overflow:hidden;z-index:50}
+#sidebar.collapsed{width:64px}
+.sb-logo{padding:1rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-logo-icon{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#6366F1,#8B5CF6);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:16px;flex-shrink:0}
+.sb-logo-text{flex:1;overflow:hidden}
+.sb-logo-text h2{font-size:13px;color:#fff;font-weight:800;line-height:1.2}
+.sb-logo-text p{font-size:9px;color:rgba(255,255,255,.3)}
+.sb-toggle{background:none;border:none;color:rgba(255,255,255,.35);cursor:pointer;font-size:18px;flex-shrink:0;line-height:1}
+nav{flex:1;padding:.6rem .55rem;overflow-y:auto}
+.nav-section-label{font-size:8.5px;color:rgba(255,255,255,.22);font-weight:700;letter-spacing:.1em;padding:0 .55rem;margin-bottom:.3rem;margin-top:.5rem;display:block}
+.collapsed .nav-section-label{display:none}
+.nav-btn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border-radius:10px;border:none;cursor:pointer;font-size:13px;font-weight:500;background:none;color:rgba(255,255,255,.48);transition:all .15s;margin-bottom:2px;white-space:nowrap}
+.nav-btn:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.75)}
+.nav-btn.active{background:rgba(99,102,241,.28);color:#A5B4FC;font-weight:700}
+.nav-btn .nav-icon{font-size:17px;flex-shrink:0}
+.nav-btn .nav-label{overflow:hidden;text-overflow:ellipsis}
+.collapsed .nav-label{display:none}
+.collapsed .nav-btn{justify-content:center;padding:9px}
+.sb-footer{padding:.6rem .55rem;border-top:1px solid rgba(255,255,255,.07)}
+
+/* ── MAIN ── */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+#topbar{padding:.9rem 1.4rem;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+#topbar h1{font-size:18px;font-weight:800;color:var(--text);flex:1}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.badge-chip{padding:5px 11px;border-radius:9px;background:var(--surface);font-size:11px;color:var(--muted);font-weight:600}
+.icon-btn{width:34px;height:34px;border-radius:10px;background:var(--surface);border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.avatar{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#6366F1,#8B5CF6);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:13px;cursor:pointer}
+
+/* ── CONTENT ── */
+#content{flex:1;overflow-y:auto;padding:1.2rem 1.4rem}
+.page{display:none;flex-direction:column;gap:18px}
+.page.active{display:flex}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.25rem 1.5rem}
+.card-0{padding:0;overflow:hidden}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:5px;position:relative;overflow:hidden}
+.kpi-dot{position:absolute;top:-12px;right:-12px;width:64px;height:64px;border-radius:50%;opacity:.45}
+.kpi-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.kpi-value{font-size:21px;font-weight:800;color:var(--text);letter-spacing:-.4px}
+.kpi-sub{font-size:12px;font-weight:600}
+.two-col{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.section-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.section-hdr h3{font-size:15px;font-weight:700;color:var(--text)}
+.link-btn{font-size:12px;color:var(--primary);background:none;border:none;cursor:pointer;font-weight:700}
+.progress-wrap{background:var(--surface);border-radius:99px;overflow:hidden}
+.progress-bar{height:100%;border-radius:99px;transition:width .7s ease}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,#6366F1,#8B5CF6);border-radius:22px;padding:1.4rem 1.6rem;color:#fff;position:relative;overflow:hidden}
+.hero-orb{position:absolute;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero-title{font-size:13px;opacity:.75;margin-bottom:3px}
+.hero-amount{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.hero-stats{display:flex;gap:24px;margin-top:14px}
+.hero-stat label{font-size:10px;opacity:.65;display:block;margin-bottom:2px}
+.hero-stat span{font-size:14px;font-weight:700}
+
+/* ── TX LIST ── */
+.tx-item{display:flex;align-items:center;gap:12px;padding:12px 1.5rem;border-bottom:1px solid var(--border)}
+.tx-item:last-child{border-bottom:none}
+.tx-icon{width:40px;height:40px;border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.tx-name{font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-meta{font-size:11px;color:var(--muted)}
+.tx-amount{font-size:13px;font-weight:700;flex-shrink:0}
+.tx-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;opacity:.4;flex-shrink:0}
+
+/* ── GOAL CARD ── */
+.goal-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.25rem 1.4rem;position:relative;overflow:hidden}
+.goal-corner{position:absolute;top:0;right:0;width:70px;height:70px;border-radius:0 20px 0 100%}
+.goals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.add-card{background:var(--card);border:2px dashed var(--border);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:180px;color:var(--muted);font-size:13px;font-weight:600}
+
+/* ── CONTROLS ── */
+.search-row{display:flex;gap:10px;flex-wrap:wrap}
+.search-input{flex:1;min-width:160px;padding:9px 13px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;outline:none}
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{padding:5px 13px;border-radius:20px;font-size:12px;cursor:pointer;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--muted)}
+.pill.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.prim-btn{padding:10px 18px;border-radius:13px;background:var(--primary);color:#fff;border:none;cursor:pointer;font-weight:700;font-size:14px;width:100%;font-family:'Poppins',sans-serif}
+.sm-btn{padding:9px 18px;border-radius:12px;background:var(--primary);color:#fff;border:none;cursor:pointer;font-weight:700;font-size:13px}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--card);border-radius:24px;padding:1.5rem;width:100%;max-width:420px;max-height:88vh;overflow-y:auto}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-hdr h3{font-size:16px;font-weight:700;color:var(--text)}
+.modal-close{background:var(--surface);border:none;border-radius:10px;width:30px;height:30px;cursor:pointer;font-size:17px;color:var(--muted)}
+.form-group{display:flex;flex-direction:column;gap:14px}
+.form-field{display:flex;flex-direction:column;gap:5px}
+.form-field label{font-size:12px;color:var(--muted);font-weight:600}
+.form-input{padding:10px 13px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;outline:none;width:100%;font-family:'Poppins',sans-serif}
+.form-select{padding:10px 13px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;outline:none;width:100%;font-family:'Poppins',sans-serif}
+.icon-picker{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
+.icon-btn-pick{width:36px;height:36px;border-radius:10px;font-size:18px;cursor:pointer;background:var(--surface);border:1px solid var(--border)}
+.icon-btn-pick.sel{border:2px solid var(--primary)}
+.color-picker{display:flex;gap:8px;margin-top:5px}
+.color-dot{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+.color-dot.sel{border-color:var(--text)}
+.type-toggle{display:flex;background:var(--surface);border-radius:12px;padding:4px;gap:4px}
+.type-btn{flex:1;padding:8px;border-radius:10px;border:none;font-weight:700;cursor:pointer;font-size:13px;font-family:'Poppins',sans-serif;transition:all .2s}
+
+/* ── AI CHAT ── */
+.ai-wrap{display:flex;flex-direction:column;height:calc(100vh - 140px);min-height:500px}
+.ai-header{background:linear-gradient(135deg,#6366F1,#8B5CF6);border-radius:18px 18px 0 0;padding:1rem 1.4rem;display:flex;align-items:center;gap:12px}
+.ai-avatar{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px}
+.ai-messages{flex:1;overflow-y:auto;padding:1.1rem;background:var(--card);border-left:1px solid var(--border);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;gap:8px;align-items:flex-end}
+.msg.user{justify-content:flex-end}
+.msg-bot-icon{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#6366F1,#8B5CF6);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.bubble{max-width:75%;padding:9px 13px;font-size:13px;line-height:1.6}
+.bubble.bot{border-radius:16px 16px 16px 3px;background:var(--surface);color:var(--text)}
+.bubble.user{border-radius:16px 16px 3px 16px;background:var(--primary);color:#fff}
+.ai-footer{background:var(--card);border-radius:0 0 18px 18px;padding:.9rem;border:1px solid var(--border);border-top:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.chip{padding:4px 11px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:11px;cursor:pointer;font-weight:500;font-family:'Poppins',sans-serif}
+.ai-input-row{display:flex;gap:9px}
+.ai-input{flex:1;padding:9px 13px;border-radius:13px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;outline:none;font-family:'Poppins',sans-serif}
+.ai-send{padding:9px 16px;border-radius:13px;background:var(--primary);color:#fff;border:none;cursor:pointer;font-weight:700;font-size:13px;font-family:'Poppins',sans-serif}
+.typing{display:flex;gap:4px;align-items:center;padding:9px 14px;background:var(--surface);border-radius:16px 16px 16px 3px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--primary);animation:bounce .9s infinite}
+.dot:nth-child(2){animation-delay:.15s}.dot:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* ── LOGIN ── */
+#login-screen{position:fixed;inset:0;background:#0B1120;display:flex;align-items:center;justify-content:center;padding:1.5rem;z-index:999}
+#login-screen.hidden{display:none}
+.login-orb{position:absolute;border-radius:50%}
+.login-box{background:rgba(255,255,255,.06);backdrop-filter:blur(20px);border-radius:26px;padding:1.8rem;border:1px solid rgba(255,255,255,.1);width:100%;max-width:390px;position:relative}
+.tab-row{display:flex;background:rgba(255,255,255,.05);border-radius:13px;padding:4px;gap:3px;margin-bottom:1.4rem}
+.tab-btn{flex:1;padding:9px;border-radius:11px;border:none;font-weight:700;cursor:pointer;font-size:13px;font-family:'Poppins',sans-serif;transition:all .2s;background:none;color:rgba(255,255,255,.4)}
+.tab-btn.active{background:rgba(255,255,255,.15);color:#fff}
+.login-input{padding:11px 14px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font-size:13px;outline:none;width:100%;font-family:'Poppins',sans-serif;margin-bottom:11px}
+.login-input::placeholder{color:rgba(255,255,255,.35)}
+.login-btn{padding:12px;border-radius:15px;border:none;background:linear-gradient(135deg,#6366F1,#8B5CF6);color:#fff;font-size:14px;font-weight:700;cursor:pointer;width:100%;font-family:'Poppins',sans-serif;margin-top:4px}
+.social-row{display:flex;gap:9px;margin-top:11px}
+.social-btn{flex:1;padding:10px;border-radius:13px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.06);color:#fff;font-size:12px;cursor:pointer;font-weight:500;font-family:'Poppins',sans-serif}
+.or-divider{text-align:center;color:rgba(255,255,255,.3);font-size:12px;margin:10px 0}
+
+/* ── MOBILE BOTTOM NAV ── */
+#mobile-nav{display:none;background:var(--card);border-top:1px solid var(--border);position:sticky;bottom:0;z-index:10}
+.mob-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;padding:8px 0;color:var(--muted);font-size:21px}
+.mob-dot{width:4px;height:4px;border-radius:99px;background:transparent;transition:background .15s;margin:0 auto}
+.mob-btn.active .mob-dot{background:var(--primary)}
+.mob-btn.active{color:var(--primary)}
+
+/* ── LEARN ── */
+.learn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.learn-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.2rem 1.3rem}
+.tip-box{background:#EEF2FF;border-radius:11px;padding:9px 11px;font-size:12px;color:#4338CA;font-weight:600;line-height:1.5;margin-top:12px}
+body.dark .tip-box{background:#312E81;color:#C4B5FD}
+.roadmap-item{display:flex;gap:13px;align-items:flex-start;margin-bottom:16px}
+.roadmap-item:last-child{margin-bottom:0}
+.road-icon{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.road-line{width:2px;height:22px;background:var(--border);margin:3px auto 0}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  #sidebar{display:none!important}
+  #mobile-nav{display:flex}
+  .two-col{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:400px){.kpi-grid{grid-template-columns:1fr}}
+
+/* ── UTILS ── */
+.nudge{background:#ECFDF5;border-radius:18px;padding:1.1rem 1.3rem;border:1px solid #BBF7D0;display:flex;gap:12px}
+body.dark .nudge{background:#064E3B;border-color:#065F46}
+.over-badge{background:var(--red);color:#fff;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:700}
+.green-nudge{background:#ECFDF5;border-radius:18px;padding:1.1rem 1.4rem;border:1px solid #BBF7D0}
+body.dark .green-nudge{background:#064E3B;border-color:#065F46}
+.amber-nudge{background:#FFFBEB;border-radius:18px;padding:1.1rem 1.3rem;border:1px solid rgba(245,158,11,.3)}
+body.dark .amber-nudge{background:#451A03;border-color:rgba(245,158,11,.4)}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-orb" style="top:8%;left:8%;width:320px;height:320px;background:radial-gradient(circle,rgba(99,102,241,.16) 0%,transparent 70%)"></div>
+  <div class="login-orb" style="bottom:8%;right:8%;width:260px;height:260px;background:radial-gradient(circle,rgba(16,185,129,.11) 0%,transparent 70%)"></div>
+  <div style="position:relative;width:100%;max-width:390px">
+    <div style="text-align:center;margin-bottom:1.8rem">
+      <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#6366F1,#8B5CF6);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:20px">W</div>
+        <span style="font-size:25px;font-weight:800;color:#fff">WealthWise</span>
+      </div>
+      <div style="font-size:13px;color:rgba(255,255,255,.45)">Your personal finance companion</div>
+    </div>
+    <div class="login-box">
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
+      </div>
+      <div id="signup-name-row" style="display:none">
+        <input class="login-input" placeholder="Full name" />
+      </div>
+      <input class="login-input" type="email" placeholder="Email" value="user@email.com" />
+      <input class="login-input" type="password" placeholder="Password" id="login-pass" onkeydown="if(event.key==='Enter')doLogin()" />
+      <button class="login-btn" onclick="doLogin()">Sign In →</button>
+      <div class="or-divider">or</div>
+      <div class="social-row">
+        <button class="social-btn" onclick="doLogin()">🇬 Google</button>
+        <button class="social-btn" onclick="doLogin()">🍎 Apple</button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px;font-size:11px;color:rgba(255,255,255,.25)">🔒 Your data stays on your device · No account required</div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app" style="display:none;flex:1;display:none">
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">W</div>
+    <div class="sb-logo-text"><h2>WealthWise</h2><p>Personal Finance</p></div>
+    <button class="sb-toggle" onclick="toggleSidebar()">‹</button>
+  </div>
+  <nav id="sidenav">
+    <span class="nav-section-label">OVERVIEW</span>
+    <button class="nav-btn active" data-page="dashboard" onclick="gotoPage('dashboard')"><span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span></button>
+    <span class="nav-section-label">MANAGE</span>
+    <button class="nav-btn" data-page="budget" onclick="gotoPage('budget')"><span class="nav-icon">📊</span><span class="nav-label">Budget</span></button>
+    <button class="nav-btn" data-page="transactions" onclick="gotoPage('transactions')"><span class="nav-icon">💳</span><span class="nav-label">Transactions</span></button>
+    <button class="nav-btn" data-page="goals" onclick="gotoPage('goals')"><span class="nav-icon">🎯</span><span class="nav-label">Goals</span></button>
+    <span class="nav-section-label">GROW</span>
+    <button class="nav-btn" data-page="learn" onclick="gotoPage('learn')"><span class="nav-icon">📚</span><span class="nav-label">Learn Investing</span></button>
+    <button class="nav-btn" data-page="ai" onclick="gotoPage('ai')"><span class="nav-icon">🤖</span><span class="nav-label">AI Assistant</span></button>
+    <span class="nav-section-label">ACCOUNT</span>
+    <button class="nav-btn" data-page="profile" onclick="gotoPage('profile')"><span class="nav-icon">👤</span><span class="nav-label">Profile</span></button>
+  </nav>
+  <div class="sb-footer">
+    <button class="nav-btn" onclick="doLogout()"><span class="nav-icon">🚪</span><span class="nav-label">Sign Out</span></button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+  <div id="topbar">
+    <h1 id="page-title">Dashboard</h1>
+    <div class="topbar-actions">
+      <span class="badge-chip" id="month-chip">Jun 2024</span>
+      <button class="icon-btn" onclick="toggleDark()" id="dark-btn">🌙</button>
+      <div class="avatar" onclick="gotoPage('profile')">A</div>
+    </div>
+  </div>
+
+  <div id="content">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="page active" id="page-dashboard">
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-orb" style="top:-30px;right:-30px;width:130px;height:130px"></div>
+        <div class="hero-title" id="dash-greeting">Good Morning, Aditya 👋</div>
+        <div class="hero-amount" id="dash-income">₹0</div>
+        <div style="font-size:13px;opacity:.8">Total income this month</div>
+        <div class="hero-stats">
+          <div class="hero-stat"><label>Spent</label><span id="dash-spent" style="color:#FCA5A5">₹0</span></div>
+          <div class="hero-stat"><label>Saved</label><span id="dash-saved" style="color:#A7F3D0">₹0</span></div>
+          <div class="hero-stat"><label>Rate</label><span id="dash-rate" style="color:#C4B5FD">0%</span></div>
+        </div>
+      </div>
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-dot" style="background:#ECFDF5"></div><div class="kpi-label">Balance</div><div class="kpi-value" id="kpi-balance">₹0</div><div class="kpi-sub" id="kpi-balance-sub" style="color:var(--green)">Available</div></div>
+        <div class="kpi"><div class="kpi-dot" style="background:#FFFBEB"></div><div class="kpi-label">Spent</div><div class="kpi-value" id="kpi-spent">₹0</div><div class="kpi-sub" id="kpi-spent-sub" style="color:var(--amber)">of income</div></div>
+        <div class="kpi"><div class="kpi-dot" style="background:#EEF2FF"></div><div class="kpi-label">Goals</div><div class="kpi-value" id="kpi-goals">3</div><div class="kpi-sub" style="color:var(--primary)">Active</div></div>
+        <div class="kpi"><div class="kpi-dot" style="background:#F0FDF4"></div><div class="kpi-label">Savings Rate</div><div class="kpi-value" id="kpi-rate">0%</div><div class="kpi-sub" id="kpi-rate-sub" style="color:var(--amber)">Aim for 20%</div></div>
+      </div>
+      <!-- Charts -->
+      <div class="two-col">
+        <div class="card">
+          <div class="section-hdr"><h3>Daily Spending</h3><button class="link-btn" onclick="gotoPage('transactions')">All →</button></div>
+          <canvas id="chart-daily" height="160"></canvas>
+        </div>
+        <div class="card">
+          <div class="section-hdr"><h3>By Category</h3></div>
+          <canvas id="chart-pie" height="110" style="max-width:110px;margin:0 auto;display:block"></canvas>
+          <div id="pie-legend" style="display:flex;flex-direction:column;gap:5px;margin-top:8px"></div>
+        </div>
+      </div>
+      <!-- Recent TX -->
+      <div class="card card-0">
+        <div class="section-hdr" style="padding:1rem 1.5rem;margin-bottom:0;border-bottom:1px solid var(--border)">
+          <h3>Recent Transactions</h3><button class="link-btn" onclick="gotoPage('transactions')">View All →</button>
+        </div>
+        <div id="dash-tx-list"></div>
+      </div>
+      <!-- Goals snapshot -->
+      <div class="card" id="dash-goals-card">
+        <div class="section-hdr"><h3>Goals Snapshot</h3><button class="link-btn" onclick="gotoPage('goals')">Manage →</button></div>
+        <div id="dash-goals-list"></div>
+      </div>
+      <!-- Nudge -->
+      <div class="nudge">
+        <span style="font-size:26px">🌱</span>
+        <div>
+          <div style="font-weight:700;color:#065F46;font-size:14px;margin-bottom:4px">You haven't started investing yet — that's OK!</div>
+          <div style="font-size:13px;color:#047857;line-height:1.55">Build your Emergency Fund to ₹90,000 first, then start a ₹500/month SIP in a Nifty 50 index fund.</div>
+          <button onclick="gotoPage('learn')" style="margin-top:10px;background:#059669;border:none;border-radius:18px;padding:5px 14px;color:#fff;font-size:12px;cursor:pointer;font-weight:700;font-family:'Poppins',sans-serif">Learn Investing Basics →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ BUDGET ══ -->
+    <div class="page" id="page-budget">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-dot" style="background:#EEF2FF"></div><div class="kpi-label">Budget</div><div class="kpi-value" id="b-limit">₹0</div></div>
+        <div class="kpi"><div class="kpi-dot" style="background:#FFFBEB"></div><div class="kpi-label">Spent</div><div class="kpi-value" id="b-spent">₹0</div><div class="kpi-sub" id="b-spent-sub" style="color:var(--amber)">0% used</div></div>
+        <div class="kpi"><div class="kpi-dot" style="background:#ECFDF5"></div><div class="kpi-label">Remaining</div><div class="kpi-value" id="b-rem">₹0</div><div class="kpi-sub" id="b-rem-sub" style="color:var(--green)">On track 🎉</div></div>
+      </div>
+      <div class="card">
+        <div class="section-hdr"><h3>Monthly Budget</h3><button class="link-btn" onclick="openModal('modal-add-budget')">+ Category</button></div>
+        <div style="margin-bottom:18px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:12px;color:var(--muted)">Overall usage</span>
+            <span style="font-size:12px;font-weight:700;color:var(--text)" id="b-pct-label">0%</span>
+          </div>
+          <div class="progress-wrap" style="height:11px"><div id="b-overall-bar" class="progress-bar" style="background:var(--primary);width:0%"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px">
+            <span style="font-size:11px;color:var(--muted)" id="b-bar-left">₹0 spent</span>
+            <span style="font-size:11px;color:var(--muted)" id="b-bar-right">₹0 budget</span>
+          </div>
+        </div>
+        <div id="budget-cat-list" style="display:flex;flex-direction:column;gap:14px"></div>
+      </div>
+      <div class="card">
+        <div class="section-hdr"><h3>Income vs Expense History</h3></div>
+        <canvas id="chart-history" height="195"></canvas>
+        <div style="display:flex;gap:18px;margin-top:8px">
+          <div style="display:flex;align-items:center;gap:6px"><div style="width:10px;height:10px;border-radius:2px;background:var(--green)"></div><span style="font-size:12px;color:var(--muted)">Income</span></div>
+          <div style="display:flex;align-items:center;gap:6px"><div style="width:10px;height:10px;border-radius:2px;background:var(--red)"></div><span style="font-size:12px;color:var(--muted)">Expense</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TRANSACTIONS ══ -->
+    <div class="page" id="page-transactions">
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi"><div class="kpi-dot" style="background:#ECFDF5"></div><div class="kpi-label">Income</div><div class="kpi-value" id="tx-income">₹0</div><div class="kpi-sub" style="color:var(--green)">This month</div></div>
+        <div class="kpi"><div class="kpi-dot" style="background:#FEF2F2"></div><div class="kpi-label">Expenses</div><div class="kpi-value" id="tx-expense">₹0</div><div class="kpi-sub" style="color:var(--red)">This month</div></div>
+        <div class="kpi"><div class="kpi-dot" style="background:#EEF2FF"></div><div class="kpi-label">Net</div><div class="kpi-value" id="tx-net">₹0</div><div class="kpi-sub" id="tx-net-sub" style="color:var(--green)">Surplus 🎉</div></div>
+      </div>
+      <div class="search-row">
+        <input class="search-input" id="tx-search" placeholder="🔍  Search transactions..." oninput="renderTxList()" />
+        <button class="sm-btn" id="sort-btn" onclick="toggleSort()">↓ Newest</button>
+        <button class="sm-btn" onclick="openModal('modal-add-tx')">+ Add</button>
+      </div>
+      <div class="filter-pills" id="tx-filter-pills"></div>
+      <div class="card card-0">
+        <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
+          <span style="font-weight:700;font-size:14px;color:var(--text)">All Transactions</span>
+          <span style="font-size:12px;color:var(--muted)" id="tx-count">0 entries</span>
+        </div>
+        <div id="tx-list"></div>
+      </div>
+    </div>
+
+    <!-- ══ GOALS ══ -->
+    <div class="page" id="page-goals">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-dot" style="background:#ECFDF5"></div><div class="kpi-label">Total Saved</div><div class="kpi-value" id="g-saved">₹0</div><div class="kpi-sub" style="color:var(--green)">Across all goals</div></div>
+        <div class="kpi"><div class="kpi-dot" style="background:#EEF2FF"></div><div class="kpi-label">Total Target</div><div class="kpi-value" id="g-target">₹0</div></div>
+        <div class="kpi"><div class="kpi-dot" style="background:#FFFBEB"></div><div class="kpi-label">Overall</div><div class="kpi-value" id="g-pct">0%</div><div class="kpi-sub" style="color:var(--primary)">Progress</div></div>
+      </div>
+      <div class="goals-grid" id="goals-grid"></div>
+    </div>
+
+    <!-- ══ LEARN ══ -->
+    <div class="page" id="page-learn">
+      <div class="green-nudge">
+        <div style="font-weight:800;color:#065F46;font-size:15px;margin-bottom:4px">🎓 Investing 101 — built for beginners</div>
+        <div style="font-size:13px;color:#047857;line-height:1.6">You haven't started investing yet — perfectly fine. Finish your Emergency Fund first, then take it from there with small, consistent SIPs.</div>
+      </div>
+      <div class="learn-grid">
+        <div class="learn-card"><div style="font-size:26px;margin-bottom:9px">🌱</div><div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">Why Invest?</div><div style="font-size:13px;color:var(--muted);line-height:1.6">Savings lose value to inflation (~6% in India). Investing helps your money grow faster than inflation over time.</div><div class="tip-box">💡 ₹500/month for 20 years at 12% = ₹49 Lakhs. Small amounts compound hugely!</div></div>
+        <div class="learn-card"><div style="font-size:26px;margin-bottom:9px">🛡️</div><div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">Emergency Fund First</div><div style="font-size:13px;color:var(--muted);line-height:1.6">Before investing, keep 3–6 months of expenses saved (~₹42,000–₹84,000).</div><div class="tip-box">💡 Keep it in a high-interest savings account or liquid mutual fund.</div></div>
+        <div class="learn-card"><div style="font-size:26px;margin-bottom:9px">📈</div><div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">Nifty 50 Index Fund</div><div style="font-size:13px;color:var(--muted);line-height:1.6">Invests in India's top 50 companies. Low cost, diversified, ideal for beginners. Start with ₹500/month SIP.</div><div class="tip-box">💡 Historical 10-year returns: ~12–14% CAGR. Beats most FDs & RDs.</div></div>
+        <div class="learn-card"><div style="font-size:26px;margin-bottom:9px">💡</div><div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">50-30-20 Rule</div><div style="font-size:13px;color:var(--muted);line-height:1.6">50% Needs, 30% Wants, 20% Savings. On ₹28,000: ₹14k needs, ₹8.4k wants, ₹5.6k savings.</div><div class="tip-box">💡 Even saving 20% consistently creates lasting wealth over time.</div></div>
+        <div class="learn-card"><div style="font-size:26px;margin-bottom:9px">🔁</div><div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">SIP — Start Small</div><div style="font-size:13px;color:var(--muted);line-height:1.6">Systematic Investment Plan: invest a fixed amount monthly automatically. Removes emotion. Even ₹500 counts.</div><div class="tip-box">💡 Apps like Groww, Zerodha Coin, or Kuvera let you start in 10 minutes.</div></div>
+        <div class="learn-card"><div style="font-size:26px;margin-bottom:9px">🏦</div><div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">PPF for Tax Saving</div><div style="font-size:13px;color:var(--muted);line-height:1.6">Public Provident Fund: guaranteed ~7.1% return, tax-free. Invest up to ₹1.5L/year under Section 80C.</div><div class="tip-box">💡 PPF lock-in is 15 years — best for very long-term goals.</div></div>
+      </div>
+      <div class="card">
+        <div class="section-hdr"><h3>📅 Your Personal Roadmap</h3></div>
+        <div>
+          <div class="roadmap-item"><div style="display:flex;flex-direction:column;align-items:center"><div class="road-icon" style="background:rgba(245,158,11,.2)">🛡️</div><div class="road-line"></div></div><div style="padding-top:6px"><div style="font-size:11px;color:var(--amber);font-weight:700;margin-bottom:2px">Now</div><div style="font-size:13px;color:var(--text);font-weight:500">Complete Emergency Fund to ₹90,000</div></div></div>
+          <div class="roadmap-item"><div style="display:flex;flex-direction:column;align-items:center"><div class="road-icon" style="background:rgba(59,130,246,.2)">📱</div><div class="road-line"></div></div><div style="padding-top:6px"><div style="font-size:11px;color:var(--blue);font-weight:700;margin-bottom:2px">Month 3</div><div style="font-size:13px;color:var(--text);font-weight:500">Open a free Groww or Zerodha account</div></div></div>
+          <div class="roadmap-item"><div style="display:flex;flex-direction:column;align-items:center"><div class="road-icon" style="background:rgba(16,185,129,.2)">🌱</div><div class="road-line"></div></div><div style="padding-top:6px"><div style="font-size:11px;color:var(--green);font-weight:700;margin-bottom:2px">Month 4</div><div style="font-size:13px;color:var(--text);font-weight:500">Start ₹500/month Nifty 50 Index Fund SIP</div></div></div>
+          <div class="roadmap-item"><div style="display:flex;flex-direction:column;align-items:center"><div class="road-icon" style="background:rgba(99,102,241,.2)">📈</div><div class="road-line"></div></div><div style="padding-top:6px"><div style="font-size:11px;color:var(--primary);font-weight:700;margin-bottom:2px">Month 7</div><div style="font-size:13px;color:var(--text);font-weight:500">Increase SIP by ₹500 every 6 months</div></div></div>
+          <div class="roadmap-item"><div style="display:flex;flex-direction:column;align-items:center"><div class="road-icon" style="background:rgba(139,92,246,.2)">🏦</div></div><div style="padding-top:6px"><div style="font-size:11px;color:var(--purple);font-weight:700;margin-bottom:2px">Year 2+</div><div style="font-size:13px;color:var(--text);font-weight:500">Add PPF contributions for tax-saving (Sec 80C)</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ AI ══ -->
+    <div class="page" id="page-ai">
+      <div class="ai-wrap">
+        <div class="ai-header">
+          <div class="ai-avatar">🤖</div>
+          <div>
+            <div style="font-weight:700;color:#fff;font-size:14px">AI Finance Assistant</div>
+            <div style="font-size:11px;color:rgba(255,255,255,.7)">Powered by Claude · Knows your real data</div>
+          </div>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:5px">
+            <div style="width:7px;height:7px;border-radius:99px;background:#4ADE80"></div>
+            <span style="font-size:11px;color:rgba(255,255,255,.8)">Online</span>
+          </div>
+        </div>
+        <div class="ai-messages" id="ai-messages">
+          <div class="msg"><div class="msg-bot-icon">🤖</div><div class="bubble bot">Hi! 👋 I'm your personal finance assistant. I can see your income, expenses, goals and budget — ask me anything and I'll give you advice based on your actual numbers.</div></div>
+        </div>
+        <div class="ai-footer">
+          <div class="chips">
+            <button class="chip" onclick="aiSend('Where am I overspending?')">Where am I overspending?</button>
+            <button class="chip" onclick="aiSend('How fast will I hit my goals?')">How fast will I hit my goals?</button>
+            <button class="chip" onclick="aiSend('How can I save more?')">How can I save more?</button>
+            <button class="chip" onclick="aiSend('Should I start investing now?')">Should I start investing now?</button>
+          </div>
+          <div class="ai-input-row">
+            <input class="ai-input" id="ai-input" placeholder="Ask anything about your finances…" onkeydown="if(event.key==='Enter')aiSend()" />
+            <button class="ai-send" id="ai-send-btn" onclick="aiSend()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PROFILE ══ -->
+    <div class="page" id="page-profile">
+      <div style="background:linear-gradient(135deg,#6366F1,#8B5CF6);border-radius:22px;padding:1.75rem;display:flex;gap:16px;align-items:center">
+        <div style="width:68px;height:68px;border-radius:20px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;flex-shrink:0">A</div>
+        <div>
+          <div style="font-size:20px;font-weight:800;color:#fff">Aditya</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.7);margin-top:2px">Pune, Maharashtra 🇮🇳</div>
+          <div style="display:flex;gap:7px;margin-top:10px">
+            <span style="background:rgba(255,255,255,.2);color:#fff;border-radius:20px;padding:3px 11px;font-size:11px;font-weight:600">Beginner Investor</span>
+            <span style="background:rgba(16,185,129,.3);color:#A7F3D0;border-radius:20px;padding:3px 11px;font-size:11px;font-weight:600">🌱 Growing</span>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-dot" style="background:#ECFDF5"></div><div class="kpi-label">Monthly Income</div><div class="kpi-value" id="prof-income">₹0</div></div>
+        <div class="kpi"><div class="kpi-dot" style="background:#EEF2FF"></div><div class="kpi-label">Savings Rate</div><div class="kpi-value" id="prof-rate">0%</div></div>
+        <div class="kpi"><div class="kpi-dot" style="background:#FFFBEB"></div><div class="kpi-label">Active Goals</div><div class="kpi-value" id="prof-goals">0</div></div>
+      </div>
+      <div class="card">
+        <div class="section-hdr"><h3>Preferences</h3></div>
+        <div style="display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:20px">🌙</span>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">Dark Mode</div><div style="font-size:11px;color:var(--muted)" id="dark-pref-label">Off</div></div>
+          <button id="dark-pref-btn" onclick="toggleDark()" style="padding:4px 12px;border-radius:20px;border:none;background:var(--surface);color:var(--muted);font-size:12px;cursor:pointer;font-weight:700;font-family:'Poppins',sans-serif">Off</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:20px">🇮🇳</span><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">Currency</div><div style="font-size:11px;color:var(--muted)">Indian Rupee (₹)</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:20px">📍</span><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">Location</div><div style="font-size:11px;color:var(--muted)">Pune, Maharashtra</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:13px;padding:13px 0">
+          <span style="font-size:20px">📊</span><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">Experience Level</div><div style="font-size:11px;color:var(--muted)">Beginner — no investments yet</div></div>
+        </div>
+      </div>
+      <div class="amber-nudge">
+        <div style="font-weight:700;color:#92400E;font-size:14px;margin-bottom:6px">🚀 Your Next Milestone</div>
+        <div style="font-size:13px;color:#78350F;line-height:1.6" id="prof-nudge">Once your Emergency Fund hits ₹90,000, open a free account on <strong>Groww</strong> or <strong>Zerodha</strong> and start a ₹500/month SIP in a Nifty 50 Index Fund.</div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- Mobile nav -->
+  <div id="mobile-nav">
+    <button class="mob-btn active" data-page="dashboard" onclick="gotoPage('dashboard')"><span>🏠</span><div class="mob-dot"></div></button>
+    <button class="mob-btn" data-page="budget" onclick="gotoPage('budget')"><span>📊</span><div class="mob-dot"></div></button>
+    <button class="mob-btn" data-page="transactions" onclick="gotoPage('transactions')"><span>💳</span><div class="mob-dot"></div></button>
+    <button class="mob-btn" data-page="goals" onclick="gotoPage('goals')"><span>🎯</span><div class="mob-dot"></div></button>
+    <button class="mob-btn" data-page="ai" onclick="gotoPage('ai')"><span>🤖</span><div class="mob-dot"></div></button>
+  </div>
+</main>
+</div><!-- /app -->
+
+<!-- ══ MODALS ══ -->
+<!-- Add Transaction -->
+<div class="modal-overlay" id="modal-add-tx">
+  <div class="modal-box">
+    <div class="modal-hdr"><h3>Add Transaction</h3><button class="modal-close" onclick="closeModal('modal-add-tx')">×</button></div>
+    <div class="form-group">
+      <div class="type-toggle">
+        <button class="type-btn active" id="type-expense" onclick="setTxType('expense')" style="background:var(--red);color:#fff">💸 Expense</button>
+        <button class="type-btn" id="type-income" onclick="setTxType('income')" style="background:none;color:var(--muted)">💰 Income</button>
+      </div>
+      <div class="form-field"><label>Description</label><input class="form-input" id="tx-name" placeholder="e.g. Grocery shopping" /></div>
+      <div class="form-field"><label>Amount (₹)</label><input class="form-input" type="number" id="tx-amount" placeholder="e.g. 500" /></div>
+      <div class="form-field" id="tx-cat-row"><label>Category</label>
+        <select class="form-select" id="tx-cat">
+          <option>Food</option><option>Housing</option><option>Transport</option><option>Utilities</option><option>Entertainment</option><option>Health</option><option>Shopping</option><option>Education</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-field" id="tx-icon-row"><label>Icon</label>
+        <div class="icon-picker" id="tx-icon-picker"></div>
+      </div>
+      <div class="form-field"><label>Date</label><input class="form-input" type="date" id="tx-date" /></div>
+      <button class="prim-btn" onclick="addTransaction()">Add Transaction</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Budget -->
+<div class="modal-overlay" id="modal-add-budget">
+  <div class="modal-box">
+    <div class="modal-hdr"><h3>Add Budget Category</h3><button class="modal-close" onclick="closeModal('modal-add-budget')">×</button></div>
+    <div class="form-group">
+      <div class="form-field"><label>Category name</label><input class="form-input" id="bc-name" placeholder="e.g. Groceries" /></div>
+      <div class="form-field"><label>Monthly limit (₹)</label><input class="form-input" type="number" id="bc-limit" placeholder="e.g. 3000" /></div>
+      <div class="form-field"><label>Icon</label><div class="icon-picker" id="bc-icon-picker"></div></div>
+      <button class="prim-btn" onclick="addBudgetCat()">Add Category</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Goal -->
+<div class="modal-overlay" id="modal-add-goal">
+  <div class="modal-box">
+    <div class="modal-hdr"><h3>Create Goal</h3><button class="modal-close" onclick="closeModal('modal-add-goal')">×</button></div>
+    <div class="form-group">
+      <div class="form-field"><label>Icon</label><div class="icon-picker" id="goal-icon-picker"></div></div>
+      <div class="form-field"><label>Goal name</label><input class="form-input" id="goal-name" placeholder="e.g. Emergency Fund" /></div>
+      <div class="form-field"><label>Target amount (₹)</label><input class="form-input" type="number" id="goal-target" placeholder="e.g. 90000" /></div>
+      <div class="form-field"><label>Monthly contribution (₹)</label><input class="form-input" type="number" id="goal-monthly" placeholder="e.g. 2000" /></div>
+      <div class="form-field"><label>Deadline (optional)</label><input class="form-input" id="goal-deadline" placeholder="e.g. Dec 2024" /></div>
+      <div class="form-field"><label>Colour</label><div class="color-picker" id="goal-color-picker"></div></div>
+      <button class="prim-btn" onclick="addGoal()">Create Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Savings -->
+<div class="modal-overlay" id="modal-add-savings">
+  <div class="modal-box">
+    <div class="modal-hdr"><h3>Add Savings</h3><button class="modal-close" onclick="closeModal('modal-add-savings')">×</button></div>
+    <div class="form-group">
+      <p style="font-size:13px;color:var(--muted)">How much are you adding today?</p>
+      <div class="form-field"><label>Amount (₹)</label><input class="form-input" type="number" id="sav-amount" placeholder="e.g. 500" /></div>
+      <button class="prim-btn" onclick="addSavings()">Add Savings</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   DATA
+═══════════════════════════════════════ */
+let txs = [
+  {id:1,name:"Salary",cat:"Income",date:"2024-06-01",amount:28000,icon:"💰"},
+  {id:2,name:"Rent",cat:"Housing",date:"2024-06-01",amount:-8000,icon:"🏠"},
+  {id:3,name:"Grocery",cat:"Food",date:"2024-06-03",amount:-1800,icon:"🛒"},
+  {id:4,name:"Mobile Recharge",cat:"Utilities",date:"2024-06-05",amount:-299,icon:"📱"},
+  {id:5,name:"Swiggy Order",cat:"Food",date:"2024-06-07",amount:-420,icon:"🍕"},
+  {id:6,name:"Bus Pass",cat:"Transport",date:"2024-06-08",amount:-500,icon:"🚌"},
+  {id:7,name:"Electricity",cat:"Utilities",date:"2024-06-10",amount:-650,icon:"⚡"},
+  {id:8,name:"Netflix",cat:"Entertainment",date:"2024-06-11",amount:-649,icon:"🎬"},
+  {id:9,name:"Gym",cat:"Health",date:"2024-06-12",amount:-800,icon:"💪"},
+  {id:10,name:"Freelance Work",cat:"Income",date:"2024-06-14",amount:3500,icon:"💻"},
+];
+let goals = [
+  {id:1,name:"Emergency Fund",emoji:"🛡️",target:90000,saved:12000,monthly:2000,color:"#10B981",deadline:"Dec 2024"},
+  {id:2,name:"Vacation Fund",emoji:"✈️",target:30000,saved:4500,monthly:1500,color:"#6366F1",deadline:"Mar 2025"},
+  {id:3,name:"New Laptop",emoji:"💻",target:55000,saved:8000,monthly:2500,color:"#F59E0B",deadline:"Jan 2025"},
+];
+let budgets = [
+  {id:1,cat:"Housing",limit:9000,color:"#6366F1",icon:"🏠"},
+  {id:2,cat:"Food",limit:4000,color:"#10B981",icon:"🛒"},
+  {id:3,cat:"Transport",limit:1500,color:"#F59E0B",icon:"🚌"},
+  {id:4,cat:"Utilities",limit:1500,color:"#3B82F6",icon:"⚡"},
+  {id:5,cat:"Entertainment",limit:1000,color:"#8B5CF6",icon:"🎬"},
+  {id:6,cat:"Health",limit:1000,color:"#14B8A6",icon:"💪"},
+];
+const HISTORY=[{m:"Jan",income:28000,expense:22000},{m:"Feb",income:28000,expense:19500},{m:"Mar",income:28000,expense:24000},{m:"Apr",income:31500,expense:21000},{m:"May",income:28000,expense:20800},{m:"Jun",income:31500,expense:14118}];
+const PIE_COLORS=["#6366F1","#10B981","#F59E0B","#EF4444","#8B5CF6","#3B82F6","#14B8A6"];
+const EXPENSE_ICONS=["🛒","🏠","🚌","⚡","🎬","💊","📱","🍕","👗","💸","☕","🎮"];
+const CAT_ICONS=["🏠","🛒","🚌","⚡","🎬","💪","📱","💊","👗","📦","☕","🎮"];
+const GOAL_EMOJIS=["🎯","✈️","🚗","🏠","💻","📱","🎓","🛡️","💍","🏖️","🎸","💰"];
+const GOAL_COLORS=["#6366F1","#10B981","#F59E0B","#EF4444","#8B5CF6","#3B82F6","#14B8A6"];
+
+/* ═══════════════════════════════════════
+   UTILS
+═══════════════════════════════════════ */
+const fmt  = n => "₹" + Math.abs(Math.round(n)).toLocaleString("en-IN");
+const pcnt = (a,b) => b>0 ? Math.min(100,Math.round(a/b*100)) : 0;
+const today= () => new Date().toISOString().slice(0,10);
+const income  = () => txs.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0);
+const expense = () => txs.filter(t=>t.amount<0).reduce((s,t)=>s+Math.abs(t.amount),0);
+const catSpend= () => { const m={}; txs.filter(t=>t.amount<0).forEach(t=>{m[t.cat]=(m[t.cat]||0)+Math.abs(t.amount)}); return m; };
+
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let currentPage="dashboard", darkMode=false, sidebarCollapsed=false;
+let txFilter="All", txSort="desc";
+let selectedTxIcon="💸", selectedBcIcon="📦", selectedGoalEmoji="🎯", selectedGoalColor="#6366F1";
+let currentSavingsGoalId=null, txType="expense";
+let chartDaily=null, chartPie=null, chartHistory=null;
+
+/* ═══════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════ */
+function doLogin(){
+  document.getElementById("login-screen").classList.add("hidden");
+  document.getElementById("app").style.display="flex";
+  initApp();
+}
+function doLogout(){
+  document.getElementById("app").style.display="none";
+  document.getElementById("login-screen").classList.remove("hidden");
+}
+function switchTab(t){
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.textContent.toLowerCase().includes(t==="login"?"sign in":"sign up")));
+  document.getElementById("signup-name-row").style.display=t==="signup"?"block":"none";
+  document.querySelector(".login-btn").textContent=t==="login"?"Sign In →":"Create Account →";
+}
+
+/* ═══════════════════════════════════════
+   SIDEBAR / DARK / PAGE
+═══════════════════════════════════════ */
+function toggleSidebar(){
+  sidebarCollapsed=!sidebarCollapsed;
+  const sb=document.getElementById("sidebar");
+  sb.classList.toggle("collapsed",sidebarCollapsed);
+  sb.querySelector(".sb-toggle").textContent=sidebarCollapsed?"›":"‹";
+}
+function toggleDark(){
+  darkMode=!darkMode;
+  document.body.classList.toggle("dark",darkMode);
+  document.getElementById("dark-btn").textContent=darkMode?"☀️":"🌙";
+  const lbl=document.getElementById("dark-pref-label");
+  const btn=document.getElementById("dark-pref-btn");
+  if(lbl){lbl.textContent=darkMode?"On":"Off";}
+  if(btn){btn.textContent=darkMode?"On":"Off";btn.style.background=darkMode?"var(--primary)":"var(--surface)";btn.style.color=darkMode?"#fff":"var(--muted)";}
+  refreshCharts();
+}
+const PAGE_TITLES={dashboard:"Dashboard",budget:"Budget Planner",transactions:"Transactions",goals:"Financial Goals",learn:"Learn Investing",ai:"AI Assistant",profile:"Profile"};
+function gotoPage(p){
+  document.querySelectorAll(".page").forEach(el=>el.classList.remove("active"));
+  document.getElementById("page-"+p).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===p));
+  document.querySelectorAll(".mob-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===p));
+  document.getElementById("page-title").textContent=PAGE_TITLES[p]||"Dashboard";
+  currentPage=p;
+  renderPage(p);
+}
+function renderPage(p){
+  if(p==="dashboard") renderDashboard();
+  if(p==="budget")    renderBudget();
+  if(p==="transactions") renderTxPage();
+  if(p==="goals")     renderGoals();
+  if(p==="profile")   renderProfile();
+}
+
+/* ═══════════════════════════════════════
+   CHARTS
+═══════════════════════════════════════ */
+const gridColor = () => darkMode?"rgba(255,255,255,.08)":"rgba(0,0,0,.06)";
+const textColor = () => darkMode?"#94A3B8":"#94A3B8";
+const cardBg    = () => darkMode?"#1E293B":"#fff";
+
+function makeChartDaily(){
+  const ctx=document.getElementById("chart-daily");
+  if(!ctx)return;
+  const dayMap={};
+  txs.filter(t=>t.amount<0).forEach(t=>{const d=t.date.slice(8)+"/"+t.date.slice(5,7);dayMap[d]=(dayMap[d]||0)+Math.abs(t.amount);});
+  const entries=Object.entries(dayMap).slice(-7);
+  const labels=entries.map(e=>e[0]), data=entries.map(e=>e[1]);
+  if(chartDaily){chartDaily.destroy();}
+  chartDaily=new Chart(ctx,{type:"bar",data:{labels,datasets:[{data,backgroundColor:"#6366F1",borderRadius:6,borderSkipped:false}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)}}},scales:{x:{grid:{display:false},ticks:{color:textColor(),font:{size:10}}},y:{grid:{color:gridColor()},ticks:{color:textColor(),font:{size:9},callback:v=>"₹"+(v>=1000?(v/1000).toFixed(0)+"k":v)}}},responsive:true,maintainAspectRatio:false}});
+}
+function makeChartPie(){
+  const ctx=document.getElementById("chart-pie");
+  if(!ctx)return;
+  const cs=catSpend();
+  const keys=Object.keys(cs),vals=Object.values(cs);
+  if(!keys.length){document.getElementById("pie-legend").innerHTML="<span style='font-size:12px;color:var(--muted)'>No data yet</span>";return;}
+  if(chartPie){chartPie.destroy();}
+  chartPie=new Chart(ctx,{type:"doughnut",data:{labels:keys,datasets:[{data:vals,backgroundColor:PIE_COLORS,borderWidth:0,hoverOffset:4}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)}}},cutout:"55%",responsive:true,maintainAspectRatio:false}});
+  const leg=document.getElementById("pie-legend");
+  leg.innerHTML=keys.slice(0,5).map((k,i)=>`<div style="display:flex;align-items:center;gap:7px"><div style="width:8px;height:8px;border-radius:2px;background:${PIE_COLORS[i%PIE_COLORS.length]};flex-shrink:0"></div><span style="font-size:11px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${k}</span><span style="font-size:11px;font-weight:700;color:var(--text)">${fmt(cs[k])}</span></div>`).join("");
+}
+function makeChartHistory(){
+  const ctx=document.getElementById("chart-history");
+  if(!ctx)return;
+  if(chartHistory){chartHistory.destroy();}
+  chartHistory=new Chart(ctx,{type:"bar",data:{labels:HISTORY.map(h=>h.m),datasets:[{label:"Income",data:HISTORY.map(h=>h.income),backgroundColor:"#10B981",borderRadius:5,borderSkipped:false},{label:"Expense",data:HISTORY.map(h=>h.expense),backgroundColor:"#EF4444",borderRadius:5,borderSkipped:false}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)}}},scales:{x:{grid:{display:false},ticks:{color:textColor(),font:{size:11}}},y:{grid:{color:gridColor()},ticks:{color:textColor(),font:{size:9},callback:v=>"₹"+v/1000+"k"}}},responsive:true,maintainAspectRatio:false}});
+}
+function refreshCharts(){
+  if(chartDaily){chartDaily.options.scales.x.ticks.color=textColor();chartDaily.options.scales.y.ticks.color=textColor();chartDaily.options.scales.y.grid.color=gridColor();chartDaily.update();}
+  if(chartPie){chartPie.update();}
+  if(chartHistory){chartHistory.options.scales.x.ticks.color=textColor();chartHistory.options.scales.y.ticks.color=textColor();chartHistory.options.scales.y.grid.color=gridColor();chartHistory.update();}
+}
+
+/* ═══════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════ */
+function renderDashboard(){
+  const inc=income(), exp=expense(), net=inc-exp, rate=inc>0?Math.round(net/inc*100):0;
+  const h=new Date().getHours();
+  document.getElementById("dash-greeting").textContent=(h<12?"Good Morning":h<17?"Good Afternoon":"Good Evening")+", Aditya 👋";
+  document.getElementById("dash-income").textContent=fmt(inc);
+  document.getElementById("dash-spent").textContent=fmt(exp);
+  document.getElementById("dash-saved").textContent=fmt(net);
+  document.getElementById("dash-saved").style.color=net>=0?"#A7F3D0":"#FCA5A5";
+  document.getElementById("dash-rate").textContent=rate+"%";
+  document.getElementById("kpi-balance").textContent=fmt(net);
+  document.getElementById("kpi-balance-sub").textContent=net>=0?"Available":"Overspent!";
+  document.getElementById("kpi-balance-sub").style.color=net>=0?"var(--green)":"var(--red)";
+  document.getElementById("kpi-spent").textContent=fmt(exp);
+  document.getElementById("kpi-spent-sub").textContent=`${pcnt(exp,inc)}% of income`;
+  document.getElementById("kpi-goals").textContent=goals.length;
+  document.getElementById("kpi-rate").textContent=rate+"%";
+  document.getElementById("kpi-rate-sub").textContent=rate>=20?"Great job! 🎉":"Aim for 20%";
+  document.getElementById("kpi-rate-sub").style.color=rate>=20?"var(--green)":"var(--amber)";
+  // recent tx
+  const dtl=document.getElementById("dash-tx-list");
+  const recent=[...txs].reverse().slice(0,5);
+  dtl.innerHTML=recent.length?recent.map(tx=>`
+    <div class="tx-item">
+      <div class="tx-icon">${tx.icon}</div>
+      <div style="flex:1;min-width:0"><div class="tx-name">${tx.name}</div><div class="tx-meta">${tx.cat} · ${tx.date}</div></div>
+      <div class="tx-amount" style="color:${tx.amount>0?"var(--green)":"var(--text)"}">${tx.amount>0?"+":"−"}${fmt(tx.amount)}</div>
+    </div>`).join(""):"<div style='padding:1.5rem;text-align:center;color:var(--muted);font-size:13px'>No transactions yet</div>";
+  // goals snapshot
+  const dgl=document.getElementById("dash-goals-list");
+  dgl.innerHTML=goals.map(g=>`
+    <div style="margin-bottom:${goals.indexOf(g)<goals.length-1?'14px':'0'}">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <span style="font-size:13px;font-weight:600;color:var(--text)">${g.emoji} ${g.name}</span>
+        <span style="font-size:12px;font-weight:700;color:${g.color}">${pcnt(g.saved,g.target)}%</span>
+      </div>
+      <div class="progress-wrap" style="height:7px"><div class="progress-bar" style="background:${g.color};width:${pcnt(g.saved,g.target)}%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:3px">
+        <span style="font-size:11px;color:var(--muted)">${fmt(g.saved)} saved</span>
+        <span style="font-size:11px;color:var(--muted)">Goal: ${fmt(g.target)}</span>
+      </div>
+    </div>`).join("");
+  setTimeout(()=>{makeChartDaily();makeChartPie();},50);
+}
+
+/* ═══════════════════════════════════════
+   BUDGET
+═══════════════════════════════════════ */
+function renderBudget(){
+  const cs=catSpend();
+  const totalLimit=budgets.reduce((s,b)=>s+b.limit,0);
+  const totalSpent=budgets.reduce((s,b)=>s+(cs[b.cat]||0),0);
+  const p=pcnt(totalSpent,totalLimit);
+  document.getElementById("b-limit").textContent=fmt(totalLimit);
+  document.getElementById("b-spent").textContent=fmt(totalSpent);
+  document.getElementById("b-spent-sub").textContent=`${p}% used`;
+  document.getElementById("b-spent-sub").style.color=totalSpent>totalLimit?"var(--red)":"var(--amber)";
+  document.getElementById("b-rem").textContent=fmt(totalLimit-totalSpent);
+  document.getElementById("b-rem-sub").textContent=totalSpent<=totalLimit?"On track 🎉":"Over budget!";
+  document.getElementById("b-rem-sub").style.color=totalSpent<=totalLimit?"var(--green)":"var(--red)";
+  document.getElementById("b-pct-label").textContent=p+"%";
+  document.getElementById("b-pct-label").style.color=totalSpent>totalLimit?"var(--red)":"var(--text)";
+  document.getElementById("b-overall-bar").style.width=p+"%";
+  document.getElementById("b-overall-bar").style.background=totalSpent>totalLimit?"var(--red)":"var(--primary)";
+  document.getElementById("b-bar-left").textContent=fmt(totalSpent)+" spent";
+  document.getElementById("b-bar-right").textContent=fmt(totalLimit)+" budget";
+  const list=document.getElementById("budget-cat-list");
+  list.innerHTML=budgets.length?budgets.map(b=>{
+    const sp=cs[b.cat]||0,over=sp>b.limit,pp=pcnt(sp,b.limit);
+    return `<div>
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:5px">
+        <span style="font-size:17px">${b.icon}</span>
+        <span style="font-size:13px;font-weight:600;color:var(--text);flex:1">${b.cat}</span>
+        ${over?`<span class="over-badge">Over!</span>`:""}
+        <span style="font-size:12px;font-weight:700;color:${over?"var(--red)":"var(--text)"}">${fmt(sp)}</span>
+        <span style="font-size:11px;color:var(--muted)">/ ${fmt(b.limit)}</span>
+        <button onclick="removeBudget(${b.id})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;opacity:.4;margin-left:2px">×</button>
+      </div>
+      <div class="progress-wrap" style="height:7px"><div class="progress-bar" style="background:${over?"var(--red)":b.color};width:${pp}%"></div></div>
+    </div>`;
+  }).join(""):`<div style="text-align:center;color:var(--muted);font-size:13px;padding:1rem 0">No categories yet — add one above</div>`;
+  setTimeout(()=>makeChartHistory(),50);
+  initIconPicker("bc-icon-picker",CAT_ICONS,"selectedBcIcon","📦");
+}
+function removeBudget(id){budgets=budgets.filter(b=>b.id!==id);renderBudget();}
+function addBudgetCat(){
+  const cat=document.getElementById("bc-name").value.trim();
+  const limit=parseFloat(document.getElementById("bc-limit").value);
+  if(!cat||!limit)return;
+  budgets.push({id:Date.now(),cat,limit,color:PIE_COLORS[budgets.length%PIE_COLORS.length],icon:selectedBcIcon});
+  document.getElementById("bc-name").value="";
+  document.getElementById("bc-limit").value="";
+  closeModal("modal-add-budget");
+  renderBudget();
+}
+
+/* ═══════════════════════════════════════
+   TRANSACTIONS
+═══════════════════════════════════════ */
+function renderTxPage(){
+  const inc=income(),exp=expense(),net=inc-exp;
+  document.getElementById("tx-income").textContent=fmt(inc);
+  document.getElementById("tx-expense").textContent=fmt(exp);
+  document.getElementById("tx-net").textContent=fmt(net);
+  document.getElementById("tx-net-sub").textContent=net>=0?"Surplus 🎉":"Deficit ⚠️";
+  document.getElementById("tx-net-sub").style.color=net>=0?"var(--green)":"var(--red)";
+  renderFilterPills();
+  renderTxList();
+  initIconPicker("tx-icon-picker",EXPENSE_ICONS,"selectedTxIcon","💸");
+  document.getElementById("tx-date").value=today();
+}
+function renderFilterPills(){
+  const cats=["All",...new Set(txs.map(t=>t.cat))];
+  const p=document.getElementById("tx-filter-pills");
+  p.innerHTML=cats.map(c=>`<button class="pill${txFilter===c?" active":""}" onclick="setTxFilter('${c}')">${c}</button>`).join("");
+}
+function setTxFilter(c){txFilter=c;renderFilterPills();renderTxList();}
+function toggleSort(){txSort=txSort==="desc"?"asc":"desc";document.getElementById("sort-btn").textContent=txSort==="desc"?"↓ Newest":"↑ Oldest";renderTxList();}
+function renderTxList(){
+  const q=(document.getElementById("tx-search")?.value||"").toLowerCase();
+  const list=[...txs]
+    .filter(t=>(txFilter==="All"||t.cat===txFilter)&&t.name.toLowerCase().includes(q))
+    .sort((a,b)=>txSort==="desc"?b.date.localeCompare(a.date):a.date.localeCompare(b.date));
+  document.getElementById("tx-count").textContent=list.length+" entries";
+  const el=document.getElementById("tx-list");
+  el.innerHTML=list.length?list.map((tx,i)=>`
+    <div class="tx-item" style="${i===list.length-1?"border-bottom:none":""}">
+      <div class="tx-icon">${tx.icon}</div>
+      <div style="flex:1;min-width:0"><div class="tx-name">${tx.name}</div><div class="tx-meta">${tx.cat} · ${tx.date}</div></div>
+      <div class="tx-amount" style="color:${tx.amount>0?"var(--green)":"var(--text)"}">${tx.amount>0?"+":"−"}${fmt(tx.amount)}</div>
+      <button class="tx-del" onclick="deleteTx(${tx.id})">×</button>
+    </div>`).join(""):`<div style="padding:2rem;text-align:center;color:var(--muted);font-size:13px">No transactions found</div>`;
+}
+function deleteTx(id){txs=txs.filter(t=>t.id!==id);renderTxList();renderTxPage();if(currentPage==="dashboard")renderDashboard();}
+function setTxType(t){
+  txType=t;
+  const eb=document.getElementById("type-expense"),ib=document.getElementById("type-income");
+  eb.style.background=t==="expense"?"var(--red)":"none";eb.style.color=t==="expense"?"#fff":"var(--muted)";
+  ib.style.background=t==="income"?"var(--green)":"none";ib.style.color=t==="income"?"#fff":"var(--muted)";
+  document.getElementById("tx-cat-row").style.display=t==="expense"?"flex":"none";
+  document.getElementById("tx-icon-row").style.display=t==="expense"?"flex":"none";
+}
+function addTransaction(){
+  const name=document.getElementById("tx-name").value.trim();
+  const amt=parseFloat(document.getElementById("tx-amount").value);
+  const cat=txType==="income"?"Income":document.getElementById("tx-cat").value;
+  const date=document.getElementById("tx-date").value||today();
+  if(!name||!amt)return;
+  const amount=txType==="expense"?-Math.abs(amt):Math.abs(amt);
+  const icon=txType==="income"?"💰":selectedTxIcon;
+  txs.push({id:Date.now(),name,cat,date,amount,icon});
+  document.getElementById("tx-name").value="";document.getElementById("tx-amount").value="";
+  closeModal("modal-add-tx");
+  renderTxPage();
+  if(currentPage==="dashboard")renderDashboard();
+}
+
+/* ═══════════════════════════════════════
+   GOALS
+═══════════════════════════════════════ */
+function renderGoals(){
+  const ts=goals.reduce((s,g)=>s+g.saved,0),tt=goals.reduce((s,g)=>s+g.target,0);
+  document.getElementById("g-saved").textContent=fmt(ts);
+  document.getElementById("g-target").textContent=fmt(tt);
+  document.getElementById("g-pct").textContent=pcnt(ts,tt)+"%";
+  const grid=document.getElementById("goals-grid");
+  grid.innerHTML=goals.map(g=>{
+    const p=pcnt(g.saved,g.target),rem=g.target-g.saved,months=g.monthly>0?Math.ceil(rem/g.monthly):null;
+    return `<div class="goal-card">
+      <div class="goal-corner" style="background:${g.color}14"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+        <div style="display:flex;gap:10px;align-items:center">
+          <span style="font-size:26px">${g.emoji}</span>
+          <div><div style="font-size:14px;font-weight:700;color:var(--text)">${g.name}</div>${g.deadline?`<div style="font-size:11px;color:var(--muted)">By ${g.deadline}</div>`:""}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="font-size:14px;font-weight:800;color:${g.color}">${p}%</span>
+          <button onclick="deleteGoal(${g.id})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;opacity:.4">×</button>
+        </div>
+      </div>
+      <div class="progress-wrap" style="height:7px"><div class="progress-bar" style="background:${g.color};width:${p}%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:7px;margin-bottom:${months?"7px":"14px"}">
+        <span style="font-size:12px;font-weight:700;color:var(--text)">${fmt(g.saved)}</span>
+        <span style="font-size:12px;color:var(--muted)">of ${fmt(g.target)}</span>
+      </div>
+      ${months?`<div style="font-size:12px;color:var(--muted);margin-bottom:12px">₹${g.monthly.toLocaleString("en-IN")}/mo → ~${months} month${months!==1?"s":""} left</div>`:""}
+      <button onclick="openAddSavings(${g.id})" style="width:100%;padding:8px;border-radius:12px;cursor:pointer;background:${g.color}18;border:1px solid ${g.color}40;color:${g.color};font-weight:700;font-size:13px;font-family:'Poppins',sans-serif">+ Add Savings</button>
+    </div>`;
+  }).join("")+`<div class="add-card" onclick="openModal('modal-add-goal')"><span style="font-size:30px">+</span><span>New Goal</span></div>`;
+  initIconPicker("goal-icon-picker",GOAL_EMOJIS,"selectedGoalEmoji","🎯");
+  initColorPicker("goal-color-picker",GOAL_COLORS,"selectedGoalColor","#6366F1");
+}
+function deleteGoal(id){goals=goals.filter(g=>g.id!==id);renderGoals();}
+function openAddSavings(id){currentSavingsGoalId=id;document.getElementById("sav-amount").value="";openModal("modal-add-savings");}
+function addSavings(){
+  const n=parseFloat(document.getElementById("sav-amount").value);
+  if(!n||n<=0)return;
+  goals=goals.map(g=>g.id===currentSavingsGoalId?{...g,saved:Math.min(g.target,g.saved+n)}:g);
+  closeModal("modal-add-savings");
+  renderGoals();
+  if(currentPage==="dashboard")renderDashboard();
+}
+function addGoal(){
+  const name=document.getElementById("goal-name").value.trim();
+  const target=parseFloat(document.getElementById("goal-target").value);
+  if(!name||!target)return;
+  goals.push({id:Date.now(),name,emoji:selectedGoalEmoji,target,saved:0,monthly:parseFloat(document.getElementById("goal-monthly").value)||0,color:selectedGoalColor,deadline:document.getElementById("goal-deadline").value});
+  document.getElementById("goal-name").value="";document.getElementById("goal-target").value="";document.getElementById("goal-monthly").value="";document.getElementById("goal-deadline").value="";
+  closeModal("modal-add-goal");
+  renderGoals();
+}
+
+/* ═══════════════════════════════════════
+   PROFILE
+═══════════════════════════════════════ */
+function renderProfile(){
+  const inc=income(),exp=expense(),rate=inc>0?Math.round((inc-exp)/inc*100):0;
+  document.getElementById("prof-income").textContent=fmt(inc);
+  document.getElementById("prof-rate").textContent=rate+"%";
+  document.getElementById("prof-goals").textContent=goals.length;
+  const ef=goals.find(g=>g.name==="Emergency Fund");
+  if(ef){document.getElementById("prof-nudge").innerHTML=`Once your Emergency Fund hits ₹90,000 (you're at ${fmt(ef.saved)} now), open a free account on <strong>Groww</strong> or <strong>Zerodha</strong> and start a ₹500/month SIP in a Nifty 50 Index Fund.`;}
+}
+
+/* ═══════════════════════════════════════
+   PICKERS
+═══════════════════════════════════════ */
+function initIconPicker(containerId,icons,stateVar,defaultIcon){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  window[stateVar]=window[stateVar]||defaultIcon;
+  el.innerHTML=icons.map(ic=>`<button class="icon-btn-pick${window[stateVar]===ic?" sel":""}" onclick="selectIcon('${containerId}','${ic}','${stateVar}')">${ic}</button>`).join("");
+}
+function selectIcon(containerId,ic,stateVar){
+  window[stateVar]=ic;
+  document.querySelectorAll("#"+containerId+" .icon-btn-pick").forEach(b=>{b.classList.toggle("sel",b.textContent===ic);});
+}
+function initColorPicker(containerId,colors,stateVar,defaultColor){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  window[stateVar]=window[stateVar]||defaultColor;
+  el.innerHTML=colors.map(col=>`<button class="color-dot${window[stateVar]===col?" sel":""}" style="background:${col}" onclick="selectColor('${containerId}','${col}','${stateVar}')"></button>`).join("");
+}
+function selectColor(containerId,col,stateVar){
+  window[stateVar]=col;
+  document.querySelectorAll("#"+containerId+" .color-dot").forEach(b=>{b.classList.toggle("sel",b.style.background===col||b.style.backgroundColor===col);});
+}
+
+/* ═══════════════════════════════════════
+   MODALS
+═══════════════════════════════════════ */
+function openModal(id){document.getElementById(id).classList.add("open");if(id==="modal-add-tx"){setTxType("expense");initIconPicker("tx-icon-picker",EXPENSE_ICONS,"selectedTxIcon","💸");document.getElementById("tx-date").value=today();}if(id==="modal-add-budget")initIconPicker("bc-icon-picker",CAT_ICONS,"selectedBcIcon","📦");if(id==="modal-add-goal"){initIconPicker("goal-icon-picker",GOAL_EMOJIS,"selectedGoalEmoji","🎯");initColorPicker("goal-color-picker",GOAL_COLORS,"selectedGoalColor","#6366F1");}}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+document.querySelectorAll(".modal-overlay").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open");}));
+
+/* ═══════════════════════════════════════
+   AI ASSISTANT
+═══════════════════════════════════════ */
+async function aiSend(text){
+  const input=document.getElementById("ai-input");
+  const msg=(text||input.value).trim();
+  if(!msg)return;
+  input.value="";
+  const msgs=document.getElementById("ai-messages");
+  msgs.innerHTML+=`<div class="msg user"><div class="bubble user">${msg}</div></div>`;
+  const typing=document.createElement("div");typing.className="msg";typing.id="typing-indicator";
+  typing.innerHTML=`<div class="msg-bot-icon">🤖</div><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  msgs.appendChild(typing);msgs.scrollTop=msgs.scrollHeight;
+  document.getElementById("ai-send-btn").disabled=true;
+  const inc=income(),exp=expense(),cs=catSpend();
+  const system=`You are a personal finance assistant for Aditya, a young professional in Pune, India.
+ADITYA'S LIVE FINANCIAL DATA:
+- Monthly Income: ₹${inc.toLocaleString("en-IN")}
+- Monthly Expenses: ₹${exp.toLocaleString("en-IN")}
+- Net Savings: ₹${(inc-exp).toLocaleString("en-IN")} (${inc>0?Math.round((inc-exp)/inc*100):0}% rate)
+- Spending by category: ${JSON.stringify(cs)}
+- Budget limits: ${JSON.stringify(budgets.map(b=>({cat:b.cat,limit:b.limit})))}
+- Goals: ${JSON.stringify(goals.map(g=>({name:g.name,target:g.target,saved:g.saved,monthly:g.monthly})))}
+- Investment status: None yet — complete beginner
+- Currency: Indian Rupees (₹), Location: Pune, Maharashtra
+RULES: Use his ACTUAL numbers. Be warm, practical, specific. Keep replies to 3-4 sentences. Encourage completing Emergency Fund before investing. Suggest only India-specific instruments (SIP, ELSS, PPF, FD, NSC etc.).`;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system,messages:[{role:"user",content:msg}]})});
+    const data=await res.json();
+    const reply=data.content?.[0]?.text||"Sorry, something went wrong. Try again!";
+    document.getElementById("typing-indicator")?.remove();
+    msgs.innerHTML+=`<div class="msg"><div class="msg-bot-icon">🤖</div><div class="bubble bot">${reply}</div></div>`;
+  }catch{
+    document.getElementById("typing-indicator")?.remove();
+    msgs.innerHTML+=`<div class="msg"><div class="msg-bot-icon">🤖</div><div class="bubble bot">Connection issue — check your internet and try again.</div></div>`;
+  }
+  document.getElementById("ai-send-btn").disabled=false;
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+function initApp(){
+  const h=new Date().getHours();
+  document.getElementById("month-chip").textContent=new Date().toLocaleString("en-IN",{month:"short",year:"numeric"});
+  renderDashboard();
+}
+// Allow pressing Enter to login
+document.getElementById("login-pass").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});
+</script>
+</body>
+</html>
